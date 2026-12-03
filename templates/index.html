@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Recognition System</title>
+  <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">◉</div>
+        <div>
+          <h1>Face Recognition</h1>
+          <span>Smart Identity System</span>
+        </div>
+      </div>
+      <div class="status-pill"><span class="status-dot"></span> System Ready</div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div>
+          <div id="greeting" class="greeting">Good morning 👋</div>
+        <p class="eyebrow">AI-POWERED SECURITY</p>
+          <h2>Recognize people<br><span>automatically.</span></h2>
+          <p class="hero-text">
+            Register a face once, then let the camera identify registered people
+            automatically. Unregistered faces are shown as Unknown Person.
+          </p>
+        </div>
+        <div class="hero-visual"><div class="float-dot dot-one"></div><div class="float-dot dot-two"></div><div class="float-dot dot-three"></div><div class="hero-badge">FACE<br><strong>ID</strong></div></div>
+      </section>
+
+      <section class="workspace">
+        <div class="camera-card">
+          <div class="card-heading">
+            <div>
+              <h3>📷 Live Recognition</h3>
+              <p>Camera-based face detection</p>
+            </div>
+            <span id="cameraState" class="mini-status">🔴 OFFLINE</span>
+          </div>
+
+          <div class="camera-frame">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="canvas" hidden></canvas>
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              <div class="camera-symbol">◉</div>
+              <h4>Camera is off</h4>
+              <p>Start the camera to begin recognition</p>
+            </div>
+            <div class="scan-line"></div>
+            <div id="faceHint" class="face-hint">Waiting for camera...</div>
+          </div>
+
+          <div class="camera-actions">
+            <button id="startBtn" class="btn btn-primary">📷 Start Camera</button>
+            <button id="captureBtn" class="btn btn-secondary" disabled>📸 Capture</button>
+            <button id="stopBtn" class="btn btn-danger" disabled>⏹ Stop</button>
+          </div>
+
+          <div id="resultBox" class="result-box neutral">
+            <div id="resultIcon" class="result-icon" role="img" aria-label="Waiting for recognition" title="Waiting for recognition">👤</div>
+            <div>
+              <span class="result-label">Recognition Result</span>
+              <strong id="resultName">Waiting for recognition</strong>
+              <small id="resultMessage">Connect your backend to enable automatic matching.</small>
+            </div>
+          </div>
+        </div>
+
+        <aside class="register-card">
+          <div class="card-heading">
+            <div>
+              <h3>👤 Register Person</h3>
+              <p>Save a face with a name</p>
+            </div>
+            <span class="number">01</span>
+          </div>
+
+          <div id="previewWrap" class="preview-wrap">
+            <img id="preview" alt="Captured face preview">
+            <div id="previewEmpty" class="preview-empty">
+              <span>+</span>
+              <p>No photo captured</p>
+            </div>
+          </div>
+
+          <label class="field-label" for="nameInput">Full Name</label>
+          <input id="nameInput" class="text-input" type="text" placeholder="Enter person's name" autocomplete="off">
+
+          <button id="registerBtn" class="btn btn-register">✨ Register Face</button>
+
+          <div id="registerMessage" class="form-message"></div>
+
+          <div class="info-box">
+            <span>ⓘ</span>
+            <p>Your frontend is ready for a backend API. The captured image and name can be sent to your server when you connect it.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="steps">
+        <div class="step active"><b>1</b><div><strong>Register</strong><span>Capture + name</span></div></div>
+        <div class="connector"></div>
+        <div class="step"><b>2</b><div><strong>Recognize</strong><span>Compare face</span></div></div>
+        <div class="connector"></div>
+        <div class="step"><b>3</b><div><strong>Identify</strong><span>Name or Unknown</span></div></div>
+      </section>
+
+      <section class="privacy">
+        <span>🔒</span>
+        <div><strong>Privacy by design</strong><p>Face images are captured in your browser and are not uploaded by this demo until you connect your backend.</p></div>
+      </section>
+
+      <section class="bottom-showcase">
+        <div class="showcase-glow"></div>
+        <div class="showcase-content">
+          <div class="showcase-icon">✨</div>
+          <p class="showcase-label">SMART • SECURE • AUTOMATIC</p>
+          <h3>Welcome to the future of<br><span>Face Recognition</span> 👋</h3>
+          <p class="showcase-text">Register once. Recognize automatically. Stay connected.</p>
+          <div class="showcase-pills">
+            <span>📷 Live Camera</span>
+            <span>🤖 AI Recognition</span>
+            <span>🔐 Secure Identity</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>Face Recognition System</strong>
+      <span>AI-Powered Identity • Frontend Experience</span>
+    </footer>
+  </div>
+
+  <script src="../static/script.js"></script>
+</body>
+</html>
