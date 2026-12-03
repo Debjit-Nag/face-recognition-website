@@ -1,0 +1,14 @@
+.git
+.git/**
+.venv
+.venv/**
+venv
+venv/**
+__pycache__
+**/__pycache__/**
+*.py[cod]
+.env
+faces/
+guests.json
+guests.json.json
+tracking_history.json
