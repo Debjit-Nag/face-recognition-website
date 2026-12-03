@@ -82,6 +82,11 @@ def home():
     return render_template("index.html")
 
 
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok"})
+
+
 # ==========================================
 # FACE RECOGNITION API
 # MULTIPLE FACE SUPPORT

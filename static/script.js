@@ -23,6 +23,34 @@ const API = {
 };
 
 
+async function readApiJson(response, action) {
+
+    let data;
+
+    try {
+
+        data = await response.json();
+
+    } catch (error) {
+
+        throw new Error(
+            `${action} could not finish: the server returned an empty or invalid response (HTTP ${response.status}). Please wait a few seconds and try again.`
+        );
+    }
+
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.message || `${action} failed (HTTP ${response.status}).`
+        );
+    }
+
+
+    return data;
+}
+
+
 // =========================================================
 // GET ELEMENTS
 // =========================================================
@@ -85,6 +113,8 @@ let stream = null;
 let recognitionTimer = null;
 
 let recognizing = false;
+
+let recognitionInFlight = false;
 
 let registrationImage = null;
 
@@ -234,7 +264,7 @@ async function checkServerStatus() {
 
         const response =
             await fetch(
-                "/",
+                "/health",
                 {
                     method: "GET",
                     cache: "no-store"
@@ -501,7 +531,7 @@ function stopCamera() {
 // CAPTURE CURRENT CAMERA FRAME
 // =========================================================
 
-function captureFrame() {
+function captureFrame(maxDimension = 0) {
 
     if (
         !video ||
@@ -514,11 +544,15 @@ function captureFrame() {
     }
 
 
+    const scale = maxDimension > 0
+        ? Math.min(1, maxDimension / Math.max(video.videoWidth, video.videoHeight))
+        : 1;
+
     canvas.width =
-        video.videoWidth;
+        Math.round(video.videoWidth * scale);
 
     canvas.height =
-        video.videoHeight;
+        Math.round(video.videoHeight * scale);
 
 
     const ctx =
@@ -577,7 +611,7 @@ function startRecognition() {
     recognitionTimer =
         setInterval(
             recognizeFace,
-            1500
+            4000
         );
 }
 
@@ -619,17 +653,25 @@ async function recognizeFace() {
     }
 
 
-    const image =
-        captureFrame();
-
-
-    if (!image) {
+    if (recognitionInFlight) {
 
         return;
     }
 
 
+    recognitionInFlight = true;
+
+
     try {
+
+        const image =
+            captureFrame(640);
+
+
+        if (!image) {
+
+            return;
+        }
 
         const response =
             await fetch(
@@ -651,16 +693,8 @@ async function recognizeFace() {
             );
 
 
-        if (!response.ok) {
-
-            throw new Error(
-                `Server returned ${response.status}`
-            );
-        }
-
-
         const data =
-            await response.json();
+            await readApiJson(response, "Face recognition");
 
 
         console.log(
@@ -685,6 +719,10 @@ async function recognizeFace() {
 
 
         setServerStatus(false);
+
+    } finally {
+
+        recognitionInFlight = false;
     }
 }
 
@@ -1202,16 +1240,8 @@ async function registerSelectedFace(event) {
             );
 
 
-        if (!response.ok) {
-
-            throw new Error(
-                `Server returned ${response.status}`
-            );
-        }
-
-
         const data =
-            await response.json();
+            await readApiJson(response, "Face registration");
 
 
         console.log(
@@ -1372,7 +1402,7 @@ if (registerBtn) {
 
 
                 const data =
-                    await response.json();
+                    await readApiJson(response, "Registration");
 
 
                 console.log(
