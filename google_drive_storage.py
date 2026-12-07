@@ -5,6 +5,7 @@ import os
 import threading
 import time
 import uuid
+from pathlib import Path
 
 import requests
 
@@ -22,6 +23,7 @@ class GoogleDriveStorage:
     REGISTRY_NAME = "face_registry.json"
 
     def __init__(self):
+        self._load_render_secret_file()
         self.client_id = os.getenv("GOOGLE_DRIVE_CLIENT_ID", "").strip()
         self.client_secret = os.getenv("GOOGLE_DRIVE_CLIENT_SECRET", "").strip()
         self.refresh_token = os.getenv("GOOGLE_DRIVE_REFRESH_TOKEN", "").strip()
@@ -31,6 +33,32 @@ class GoogleDriveStorage:
         self._auth_lock = threading.RLock()
         self._folder_id = None
         self._folder_lock = threading.RLock()
+
+    @staticmethod
+    def _load_render_secret_file():
+        secret_file = Path(
+            os.getenv(
+                "GOOGLE_DRIVE_CREDENTIALS_FILE",
+                "/etc/secrets/drive-credentials.env",
+            )
+        )
+        try:
+            contents = secret_file.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return
+        except OSError as error:
+            raise DriveStorageError(
+                "Could not read the private Google Drive credentials file."
+            ) from error
+
+        for line in contents.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            if key.startswith("GOOGLE_DRIVE_"):
+                os.environ.setdefault(key, value.strip())
 
     @property
     def is_configured(self):

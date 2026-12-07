@@ -46,7 +46,7 @@ Use a dedicated project account, not a personal account. The app uses Google's n
    ```
 
    A browser opens. Sign in as the dedicated project account and approve Drive access. The script creates `.drive-credentials.env`; keep it private and never commit or send it in chat.
-5. In Render, add the three values from `.drive-credentials.env` as `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, and `GOOGLE_DRIVE_REFRESH_TOKEN`. `render.yaml` selects `google_drive` storage. Add the secrets before deploying the code update.
-6. After deployment, the first registration creates the Drive folder and registry. Delete `.drive-credentials.env` from your PC after adding the values to Render.
+5. In the Render service, open **Environment → Secret Files → Add file**. Upload `.drive-credentials.env` and name it `drive-credentials.env`. Keep it private. `render.yaml` selects `google_drive` storage, and the app reads this file from Render's private secret-file directory.
+6. Save the secret file and let Render redeploy. After verifying the deployment, the first registration creates the Drive folder and registry. Delete `.drive-credentials.env` from your PC after Render has saved it.
 
 Google Drive retains the data across Render restarts as long as the project account remains available, has storage space, and its authorization remains valid. This is durable storage, not a lifetime guarantee. Anyone who can open the public app can attempt to register, so keep the Drive folder private and use registration only with permission.
