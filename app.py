@@ -16,7 +16,7 @@ app = Flask(__name__)
 
 GUESTS_FILE = "guests.json"
 FACES_FOLDER = "faces"
-REGISTRATION_MAX_DIMENSION = 960
+FACE_DETECTION_MAX_DIMENSION = 960
 FACE_STORAGE_BACKEND = os.getenv("FACE_STORAGE_BACKEND", "local").strip().lower()
 USE_GOOGLE_DRIVE = FACE_STORAGE_BACKEND == "google_drive"
 drive_storage = GoogleDriveStorage()
@@ -136,10 +136,10 @@ def decode_browser_image(image_data):
     return rgb_frame, bgr_frame
 
 
-def resize_registration_frame(rgb_frame, bgr_frame):
-    """Limit registration detection to a stable camera-frame size."""
+def resize_detection_frame(rgb_frame, bgr_frame=None):
+    """Limit face detection to a stable camera-frame size."""
     height, width = rgb_frame.shape[:2]
-    scale = min(1.0, REGISTRATION_MAX_DIMENSION / max(height, width))
+    scale = min(1.0, FACE_DETECTION_MAX_DIMENSION / max(height, width))
 
     if scale < 1.0:
         dimensions = (
@@ -147,12 +147,13 @@ def resize_registration_frame(rgb_frame, bgr_frame):
             max(1, int(round(height * scale))),
         )
         rgb_frame = cv2.resize(rgb_frame, dimensions, interpolation=cv2.INTER_AREA)
-        bgr_frame = cv2.resize(bgr_frame, dimensions, interpolation=cv2.INTER_AREA)
+        if bgr_frame is not None:
+            bgr_frame = cv2.resize(bgr_frame, dimensions, interpolation=cv2.INTER_AREA)
 
-    return (
-        np.ascontiguousarray(rgb_frame),
-        np.ascontiguousarray(bgr_frame),
-    )
+    rgb_frame = np.ascontiguousarray(rgb_frame)
+    if bgr_frame is None:
+        return rgb_frame
+    return rgb_frame, np.ascontiguousarray(bgr_frame)
 
 
 # ==========================================
@@ -198,6 +199,7 @@ def recognize():
             }), 400
 
         rgb_frame, _ = decode_browser_image(data["image"])
+        rgb_frame = resize_detection_frame(rgb_frame)
 
         print(
             "Recognition image:",
@@ -380,7 +382,7 @@ def register():
             image_data
         )
 
-        rgb_frame, bgr_frame = resize_registration_frame(
+        rgb_frame, bgr_frame = resize_detection_frame(
             rgb_frame,
             bgr_frame,
         )

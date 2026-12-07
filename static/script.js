@@ -666,7 +666,7 @@ async function recognizeFace() {
     try {
 
         const image =
-            captureFrame(640);
+            captureFrame(960);
 
 
         if (!image) {
