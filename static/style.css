@@ -180,7 +180,11 @@ button,input{font:inherit}
 }
 .text-input::placeholder{color:#625b4e}
 .text-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.09)}
+.consent-check{display:flex;align-items:flex-start;gap:8px;margin-top:12px;color:#aaa18f}
+.consent-check input{margin-top:2px;accent-color:var(--gold);flex:0 0 auto}
+.consent-check label{font-size:10px;line-height:1.5;cursor:pointer}
 .btn-register{width:100%;margin-top:11px}
+.btn-register:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
 .form-message{min-height:17px;font-size:10px;color:var(--gold-bright);margin-top:8px}
 .info-box{
   display:flex;gap:9px;margin-top:15px;padding:12px;

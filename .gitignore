@@ -3,6 +3,11 @@ venv/
 __pycache__/
 *.py[cod]
 .env
+.drive-credentials.env
+google_oauth_client.json
+google_oauth_client*.json*
+client_secret*.json
+token.json
 faces/
 guests.json
 guests.json.json

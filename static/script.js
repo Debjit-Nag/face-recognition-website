@@ -103,6 +103,9 @@ const registerBtn =
 const registerMessage =
     document.getElementById("registerMessage");
 
+const faceConsent =
+    document.getElementById("faceConsent");
+
 
 // =========================================================
 // VARIABLES
@@ -1199,6 +1202,18 @@ async function registerSelectedFace(event) {
     }
 
 
+    if (!faceConsent || !faceConsent.checked) {
+
+        if (status) {
+
+            status.textContent =
+                "Get permission and check the consent box first.";
+        }
+
+        return;
+    }
+
+
     button.disabled =
         true;
 
@@ -1234,7 +1249,10 @@ async function registerSelectedFace(event) {
                                 registrationImage,
 
                             face_index:
-                                faceIndex
+                                faceIndex,
+
+                            consent:
+                                true
                         })
                 }
             );
@@ -1254,6 +1272,11 @@ async function registerSelectedFace(event) {
 
 
         if (data.success) {
+
+            if (faceConsent) {
+
+                faceConsent.checked = false;
+            }
 
             if (status) {
 
@@ -1343,6 +1366,18 @@ if (registerBtn) {
             }
 
 
+            if (!faceConsent || !faceConsent.checked) {
+
+                if (registerMessage) {
+
+                    registerMessage.textContent =
+                        "Please get permission and check the consent box first.";
+                }
+
+                return;
+            }
+
+
             const image =
                 captureFrame();
 
@@ -1395,7 +1430,10 @@ if (registerBtn) {
                                         name,
 
                                     image:
-                                        image
+                                        image,
+
+                                    consent:
+                                        true
                                 })
                         }
                     );
@@ -1447,6 +1485,11 @@ if (registerBtn) {
                 // -------------------------------------------------
 
                 if (data.success) {
+
+                    if (faceConsent) {
+
+                        faceConsent.checked = false;
+                    }
 
                     if (registerMessage) {
 

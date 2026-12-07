@@ -91,13 +91,24 @@
           <label class="field-label" for="nameInput">Full Name</label>
           <input id="nameInput" class="text-input" type="text" placeholder="Enter person's name" autocomplete="off">
 
-          <button id="registerBtn" class="btn btn-register">✨ Register Face</button>
+          <div class="consent-check">
+            <input id="faceConsent" type="checkbox" required>
+            <label for="faceConsent">I have this person's permission to save their cropped face photo and recognition template for future matching.</label>
+          </div>
+
+          <button id="registerBtn" class="btn btn-register" {% if drive_storage_enabled and not drive_storage_ready %}disabled{% endif %}>✨ Register Face</button>
 
           <div id="registerMessage" class="form-message"></div>
 
           <div class="info-box">
             <span>ⓘ</span>
-            <p>Registering sends the face image and name to this server for matching. Only register people who have agreed.</p>
+            {% if drive_storage_enabled and drive_storage_ready %}
+              <p>Registration saves a cropped face photo, name, and recognition template in the project account's private Google Drive. Live camera frames are processed by the server but are not saved.</p>
+            {% elif drive_storage_enabled %}
+              <p>Google Drive storage is not connected yet. Registration will be available after the project owner finishes setup.</p>
+            {% else %}
+              <p>Local mode saves registered face data in this project folder. Live camera frames are processed but not saved. Register only with permission.</p>
+            {% endif %}
           </div>
         </aside>
       </section>
@@ -112,7 +123,16 @@
 
       <section class="privacy">
         <span>🔒</span>
-        <div><strong>Face data notice</strong><p>Camera images are sent to this server for recognition. Registered face encodings and cropped images are saved on the server and may be lost when the demo restarts. Use only with permission.</p></div>
+        <div>
+          <strong>Face data notice</strong>
+          {% if drive_storage_enabled and drive_storage_ready %}
+            <p>Live camera frames go to the server for matching and are not saved. When someone registers, their cropped face photo and recognition template are stored in the project's private Google Drive until the owner deletes them. Register only with the person's permission.</p>
+          {% elif drive_storage_enabled %}
+            <p>Persistent Google Drive storage is not connected yet. Face registration is disabled until the project owner completes setup.</p>
+          {% else %}
+            <p>Local mode stores registered face photos and recognition templates in this project folder. Live camera frames are processed but not saved. Register only with the person's permission.</p>
+          {% endif %}
+        </div>
       </section>
 
       <section class="bottom-showcase">
