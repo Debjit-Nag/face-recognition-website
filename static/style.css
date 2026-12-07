@@ -701,12 +701,6 @@ footer span{
     z-index: 2;
     background: #000;
 
-    /* REMOVE MIRROR EFFECT */
-    transform: none !important;
-    -webkit-transform: none !important;
-}
-
-.camera-frame.camera-frame-mirrored video {
     transform: scaleX(-1) !important;
     -webkit-transform: scaleX(-1) !important;
 }

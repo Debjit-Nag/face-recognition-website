@@ -58,9 +58,6 @@ async function readApiJson(response, action) {
 const video =
     document.getElementById("video");
 
-const cameraFrame =
-    document.querySelector(".camera-frame");
-
 const canvas =
     document.getElementById("canvas");
 
@@ -81,9 +78,6 @@ const stopBtn =
 
 const switchCameraBtn =
     document.getElementById("switchCameraBtn");
-
-const mirrorCameraBtn =
-    document.getElementById("mirrorCameraBtn");
 
 const resultBox =
     document.getElementById("resultBox");
@@ -123,8 +117,6 @@ const faceConsent =
 let stream = null;
 
 let cameraFacingMode = "user";
-
-let mirrorPreviewEnabled = false;
 
 let recognitionTimer = null;
 
@@ -396,15 +388,6 @@ async function startCamera() {
             "1";
 
 
-        // Keep normal camera orientation
-
-        video.style.transform =
-            "none";
-
-        video.style.webkitTransform =
-            "none";
-
-
         await video.play();
 
 
@@ -449,14 +432,6 @@ async function startCamera() {
                 ? "🔄 Switch to Front Camera"
                 : "🔄 Switch to Rear Camera";
         }
-
-        if (mirrorCameraBtn) {
-            mirrorCameraBtn.disabled = false;
-            mirrorCameraBtn.textContent = mirrorPreviewEnabled
-                ? "🪞 Mirror Preview: On"
-                : "🪞 Mirror Preview: Off";
-        }
-
 
         if (faceHint) {
 
@@ -535,18 +510,6 @@ async function switchCamera() {
 }
 
 
-function toggleMirrorPreview() {
-    mirrorPreviewEnabled = !mirrorPreviewEnabled;
-    cameraFrame?.classList.toggle("camera-frame-mirrored", mirrorPreviewEnabled);
-
-    if (mirrorCameraBtn) {
-        mirrorCameraBtn.textContent = mirrorPreviewEnabled
-            ? "🪞 Mirror Preview: On"
-            : "🪞 Mirror Preview: Off";
-    }
-}
-
-
 // =========================================================
 // STOP CAMERA
 // =========================================================
@@ -611,9 +574,6 @@ function stopCamera() {
         switchCameraBtn.disabled = true;
     }
 
-    if (mirrorCameraBtn) {
-        mirrorCameraBtn.disabled = true;
-    }
 }
 
 
@@ -1241,11 +1201,6 @@ if (stopBtn) {
 
 if (switchCameraBtn) {
     switchCameraBtn.addEventListener("click", switchCamera);
-}
-
-
-if (mirrorCameraBtn) {
-    mirrorCameraBtn.addEventListener("click", toggleMirrorPreview);
 }
 
 
