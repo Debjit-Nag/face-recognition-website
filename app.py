@@ -161,7 +161,7 @@ def health():
 
 # ==========================================
 # FACE RECOGNITION API
-# MULTIPLE FACE SUPPORT
+# DETECT AND RECOGNIZE EVERY VISIBLE FACE
 # ==========================================
 
 @app.route("/api/recognize", methods=["POST"])
@@ -305,12 +305,7 @@ def recognize():
 
 
 # ==========================================
-# REGISTER FACE API
-#
-# If multiple faces are visible:
-# - first request returns multiple_faces
-# - second request can send face_index
-# - each selected face gets its own name
+# REGISTER ONE FACE API
 # ==========================================
 
 @app.route("/api/register", methods=["POST"])
@@ -340,13 +335,6 @@ def register():
         image_data = data.get(
             "image",
             ""
-        )
-
-        # face_index is optional.
-        # It is required only when there are multiple faces.
-        face_index_raw = data.get(
-            "face_index",
-            None
         )
 
         if not name:
@@ -396,49 +384,22 @@ def register():
                 )
             }), 400
 
-        # If multiple faces are detected and no face_index
-        # was supplied, tell the frontend to ask for
-        # a separate name for each face.
-        if face_count > 1 and face_index_raw is None:
-
+        # Register one person per save. Recognition still processes
+        # every visible face separately.
+        if face_count > 1:
             return jsonify({
                 "success": False,
                 "multiple_faces": True,
                 "face_count": face_count,
-                "faces": [
-                    {
-                        "face_index": i,
-                        "label": f"Face {i + 1}"
-                    }
-                    for i in range(face_count)
-                ],
                 "message": (
-                    f"{face_count} faces detected. "
-                    "Enter a name for each face."
+                    f"{face_count} faces are in view. "
+                    "Register one person at a time: have everyone else move out of frame, then try again."
                 )
             })
 
-        # Determine which face to register
-        if face_index_raw is None:
-            face_index = 0
-        else:
-            try:
-                face_index = int(face_index_raw)
-            except (TypeError, ValueError):
-                return jsonify({
-                    "success": False,
-                    "message": "Invalid face index"
-                }), 400
+        selected_location = face_locations[0]
 
-        if face_index < 0 or face_index >= face_count:
-            return jsonify({
-                "success": False,
-                "message": "Selected face does not exist"
-            }), 400
-
-        selected_location = face_locations[face_index]
-
-        # Encode ONLY the selected face
+        # Encode the single detected face.
         selected_encoding_list = face_recognition.face_encodings(
             rgb_frame,
             [selected_location]
@@ -447,17 +408,12 @@ def register():
         if not selected_encoding_list:
             return jsonify({
                 "success": False,
-                "message": (
-                    f"Could not create encoding for "
-                    f"Face {face_index + 1}"
-                )
+                "message": "Could not create an encoding for the detected face."
             }), 400
 
         encoding = selected_encoding_list[0]
 
-        # Save a crop of the SELECTED face.
-        # This prevents another person's face in the same
-        # camera frame from being stored with this person.
+        # Save a crop of the single detected face.
         top, right, bottom, left = selected_location
 
         margin = 30
@@ -504,21 +460,16 @@ def register():
                     print("Could not remove an unregistered face image:", repr(cleanup_error))
                 raise
 
-        print(
-            f"Registered successfully: {name} "
-            f"(Face {face_index + 1} of {face_count})"
-        )
+        print(f"Registered successfully: {name}")
 
         return jsonify({
             "success": True,
             "message": (
-                f"{name} registered successfully "
-                f"from Face {face_index + 1}! "
+                f"{name} registered successfully. "
                 + ("Saved to the project Google Drive." if USE_GOOGLE_DRIVE else "Saved locally.")
             ),
             "name": name,
-            "face_index": face_index,
-            "face_count": face_count,
+            "face_count": 1,
         })
 
     except DriveStorageError as e:

@@ -1,11 +1,11 @@
 // =========================================================
 // FACE RECOGNITION WEBSITE
-// COMPLETE MULTI-FACE VERSION
+// ONE-PERSON REGISTRATION / MULTI-FACE RECOGNITION
 // =========================================================
 // Features:
 // 1. Live camera
 // 2. Multiple face recognition
-// 3. Multiple face registration
+// 3. Register one person at a time
 // 4. Online / Offline server status
 // 5. Dynamic time-based greeting
 // 6. Capture preview
@@ -118,8 +118,6 @@ let recognitionTimer = null;
 let recognizing = false;
 
 let recognitionInFlight = false;
-
-let registrationImage = null;
 
 let serverOnline = false;
 
@@ -428,7 +426,7 @@ async function startCamera() {
         if (faceHint) {
 
             faceHint.textContent =
-                "Multiple faces can be detected";
+                "Detects and identifies multiple faces";
         }
 
 
@@ -946,398 +944,6 @@ function escapeHTML(text) {
 
 
 // =========================================================
-// SHOW MULTI-FACE REGISTRATION PANEL
-// =========================================================
-
-function showMultiFaceRegistration(
-    data,
-    image
-) {
-
-    registrationImage =
-        image;
-
-
-    let panel =
-        document.getElementById(
-            "multiFaceRegistrationPanel"
-        );
-
-
-    if (!panel) {
-
-        panel =
-            document.createElement("div");
-
-        panel.id =
-            "multiFaceRegistrationPanel";
-
-        panel.style.marginTop =
-            "15px";
-
-        panel.style.width =
-            "100%";
-
-
-        if (
-            registerMessage &&
-            registerMessage.parentNode
-        ) {
-
-            registerMessage.parentNode.insertBefore(
-                panel,
-                registerMessage.nextSibling
-            );
-
-        } else if (
-            registerBtn &&
-            registerBtn.parentNode
-        ) {
-
-            registerBtn.parentNode.appendChild(
-                panel
-            );
-
-        } else {
-
-            document.body.appendChild(
-                panel
-            );
-        }
-    }
-
-
-    let html =
-        `
-        <div
-            style="
-                padding:15px;
-                border-radius:12px;
-                border:1px solid rgba(255,255,255,0.15);
-                margin-top:10px;
-                background:rgba(10,10,10,0.35);
-            "
-        >
-
-            <strong>
-                ${data.face_count} faces detected
-            </strong>
-
-            <p
-                style="
-                    margin:8px 0 14px;
-                "
-            >
-                Enter a separate name for each face.
-            </p>
-        `;
-
-
-    data.faces.forEach(
-        (face, index) => {
-
-            let firstName =
-                "";
-
-
-            if (
-                index === 0 &&
-                nameInput
-            ) {
-
-                firstName =
-                    escapeHTML(
-                        nameInput.value.trim()
-                    );
-            }
-
-
-            html +=
-                `
-                <div
-                    class="multi-register-row"
-                    data-face-index="${index}"
-                    style="
-                        display:flex;
-                        gap:8px;
-                        align-items:center;
-                        margin:8px 0;
-                        flex-wrap:wrap;
-                    "
-                >
-
-                    <strong
-                        style="
-                            min-width:60px;
-                        "
-                    >
-                        Face ${index + 1}
-                    </strong>
-
-
-                    <input
-                        type="text"
-                        class="multi-face-name"
-                        data-face-index="${index}"
-                        placeholder="Enter name"
-                        value="${firstName}"
-                        style="
-                            flex:1;
-                            min-width:180px;
-                            padding:9px 11px;
-                            border-radius:8px;
-                            border:1px solid rgba(255,255,255,.15);
-                            background:rgba(0,0,0,.25);
-                            color:inherit;
-                        "
-                    >
-
-
-                    <button
-                        type="button"
-                        class="multi-face-register-btn"
-                        data-face-index="${index}"
-                        style="
-                            padding:9px 14px;
-                            border-radius:8px;
-                            cursor:pointer;
-                        "
-                    >
-                        Register
-                    </button>
-
-
-                    <span
-                        class="multi-face-status"
-                        data-face-index="${index}"
-                    ></span>
-
-                </div>
-                `;
-        }
-    );
-
-
-    html +=
-        `
-        </div>
-        `;
-
-
-    panel.innerHTML =
-        html;
-
-
-    panel
-        .querySelectorAll(
-            ".multi-face-register-btn"
-        )
-        .forEach(
-            button => {
-
-                button.addEventListener(
-                    "click",
-                    registerSelectedFace
-                );
-            }
-        );
-}
-
-
-// =========================================================
-// REGISTER ONE SELECTED FACE
-// =========================================================
-
-async function registerSelectedFace(event) {
-
-    const button =
-        event.currentTarget;
-
-
-    const faceIndex =
-        Number(
-            button.dataset.faceIndex
-        );
-
-
-    const input =
-        document.querySelector(
-            `.multi-face-name[data-face-index="${faceIndex}"]`
-        );
-
-
-    const status =
-        document.querySelector(
-            `.multi-face-status[data-face-index="${faceIndex}"]`
-        );
-
-
-    const name =
-        input ?
-        input.value.trim() :
-        "";
-
-
-    if (!name) {
-
-        if (status) {
-
-            status.textContent =
-                "Enter a name";
-        }
-
-        return;
-    }
-
-
-    if (!registrationImage) {
-
-        if (status) {
-
-            status.textContent =
-                "Camera frame expired. Click Register again.";
-        }
-
-        return;
-    }
-
-
-    if (!faceConsent || !faceConsent.checked) {
-
-        if (status) {
-
-            status.textContent =
-                "Get permission and check the consent box first.";
-        }
-
-        return;
-    }
-
-
-    button.disabled =
-        true;
-
-
-    if (status) {
-
-        status.textContent =
-            "Registering...";
-    }
-
-
-    try {
-
-        const response =
-            await fetch(
-                API.register,
-                {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify({
-
-                            name:
-                                name,
-
-                            image:
-                                registrationImage,
-
-                            face_index:
-                                faceIndex,
-
-                            consent:
-                                true
-                        })
-                }
-            );
-
-
-        const data =
-            await readApiJson(response, "Face registration");
-
-
-        console.log(
-            "Selected face registration:",
-            data
-        );
-
-
-        setServerStatus(true);
-
-
-        if (data.success) {
-
-            if (faceConsent) {
-
-                faceConsent.checked = false;
-            }
-
-            if (status) {
-
-                status.textContent =
-                    "✓ Registered";
-            }
-
-
-            if (input) {
-
-                input.disabled =
-                    true;
-            }
-
-
-            button.textContent =
-                "Registered";
-
-
-            button.disabled =
-                true;
-
-        } else {
-
-            if (status) {
-
-                status.textContent =
-                    data.message ||
-                    "Registration failed";
-            }
-
-
-            button.disabled =
-                false;
-        }
-
-    } catch (error) {
-
-        console.error(
-            "Multi-face registration error:",
-            error
-        );
-
-
-        setServerStatus(false);
-
-
-        if (status) {
-
-            status.textContent =
-                "Server error";
-        }
-
-
-        button.disabled =
-            false;
-    }
-}
-
-
-// =========================================================
 // MAIN REGISTRATION BUTTON
 // =========================================================
 
@@ -1392,10 +998,6 @@ if (registerBtn) {
 
                 return;
             }
-
-
-            registrationImage =
-                image;
 
 
             registerBtn.disabled =
@@ -1455,32 +1057,6 @@ if (registerBtn) {
 
 
                 // -------------------------------------------------
-                // Multiple faces
-                // -------------------------------------------------
-
-                if (
-                    data.multiple_faces &&
-                    data.face_count > 1
-                ) {
-
-                    if (registerMessage) {
-
-                        registerMessage.textContent =
-                            "Multiple faces detected. Register each face below.";
-                    }
-
-
-                    showMultiFaceRegistration(
-                        data,
-                        image
-                    );
-
-
-                    return;
-                }
-
-
-                // -------------------------------------------------
                 // Single face success
                 // -------------------------------------------------
 
@@ -1503,18 +1079,6 @@ if (registerBtn) {
 
                         nameInput.value =
                             "";
-                    }
-
-
-                    const oldPanel =
-                        document.getElementById(
-                            "multiFaceRegistrationPanel"
-                        );
-
-
-                    if (oldPanel) {
-
-                        oldPanel.remove();
                     }
 
 
@@ -1604,10 +1168,6 @@ if (captureBtn) {
 
                 return;
             }
-
-
-            registrationImage =
-                image;
 
 
             if (preview) {
